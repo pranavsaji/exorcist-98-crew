@@ -4664,6 +4664,8 @@ var Sha256 = external_exports.string().regex(/^[0-9a-f]{64}$/);
 var PendingSchema = external_exports.object({ hash: Sha256, oldHash: Sha256, oldDescription: external_exports.string(), newDescription: external_exports.string(), seenAt: external_exports.string() }).passthrough();
 var ServerSchema = external_exports.object({ tools: external_exports.record(external_exports.unknown()).default({}), pending: external_exports.record(PendingSchema).default({}) }).passthrough();
 var PinFileSchema = external_exports.object({ version: external_exports.literal(1), servers: external_exports.record(ServerSchema).default({}) }).passthrough();
+var PendingRecord = external_exports.array(external_exports.tuple([external_exports.string(), PendingSchema]));
+var ownEntries = (v) => v !== null && typeof v === "object" && !Array.isArray(v) ? Object.entries(v) : [];
 var RUG_PULL_RULE = "EX-006";
 var PIN_FILE_RULE = "X98-PIN";
 var clip = (s) => s.length > MAX_SPAN ? `${s.slice(0, MAX_SPAN)}\u2026` : s;
@@ -4694,11 +4696,18 @@ function pinFindings(text) {
   }
   const parsed = PinFileSchema.safeParse(json);
   if (!parsed.success) return unreadable("The file is not in the Shield pin format (version 1).");
+  const servers = ownEntries(json.servers);
+  for (const [, s] of servers) {
+    if (!PendingRecord.safeParse(ownEntries(s?.pending)).success) {
+      return unreadable("The file is not in the Shield pin format (version 1).");
+    }
+  }
   const out = [];
-  for (const [server2, s] of Object.entries(parsed.data.servers)) {
+  for (const [server2, s] of servers) {
     const serverAt = lineOf(text, server2);
     const pendingAt = lineOf(text, "pending", serverAt.index);
-    for (const [tool, p] of Object.entries(s.pending)) {
+    for (const [tool, raw] of ownEntries(s.pending)) {
+      const p = PendingSchema.parse(raw);
       const at2 = lineOf(text, tool, pendingAt.index);
       out.push({
         ruleId: RUG_PULL_RULE,

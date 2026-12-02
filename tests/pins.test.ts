@@ -40,6 +40,13 @@ describe('REQ-07 MCP rug-pull watch (C-009)', () => {
     }
   });
 
+  it('reports a pending tool named __proto__ (seed 292288193), and checks its entry like any other', () => {
+    const text = `{"version":1,"servers":{" ":{"tools":{},"pending":{"__proto__":${JSON.stringify(pending('changed'))}},"approvedHosts":[]}}}`;
+    expect(pinFindings(text)).toEqual([expect.objectContaining({ ruleId: RUG_PULL_RULE, severity: 'critical' })]);
+    const broken = `{"version":1,"servers":{"s":{"tools":{},"pending":{"__proto__":{"hash":"nope"}}}}}`;
+    expect(pinFindings(broken)).toEqual([expect.objectContaining({ severity: 'high', title: 'Shield pin file is unreadable' })]);
+  });
+
   it('PBT-CRW-06: one finding per pending tool, with a fixed title, and nothing hostile reaches the agent', () => {
     const name = fc.string({ minLength: 1, maxLength: 12 });
     const servers = fc.dictionary(name, fc.dictionary(name, fc.string({ maxLength: 60 }), { maxKeys: 4 }), { maxKeys: 3 });

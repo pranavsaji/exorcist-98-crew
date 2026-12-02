@@ -23,6 +23,7 @@ about Crew that has not been tested in Crew).
 | C-015 | Low | By design | `docs/PLAN.md` section 3 lists a Vite + React UI. The page is plain DOM bundled with esbuild (see `docs/MANIFEST_CHECK.md`). | Move to React after C-002 is checked in Crew, if wanted. |
 | C-016 | Medium | Verified: not needed | `permissions.api` was removed; the page works without it. See "Result of installing in Crew" below. | None. |
 | C-017 | Low | Verified | The `validate-app-json` hook fired on a save of `app.json` made by an agent edit in the Kiro IDE (2026-11-19 21:04): `node_modules/.vite/vitest/results.json` was rewritten 8 s later with only `tests/manifest.test.ts`, passed. A save made by hand in the editor was not tried. | None. |
+| C-019 | Low | Verified, fixed | The rug-pull watch dropped a pending tool or server named `__proto__` from the Shield pin file, because zod's records drop that key (found 2026-12-01 when property test PBT-CRW-06 failed on seed 292288193). The main repo's Shield refuses a tool with that name, so it never writes one; such an entry means the file was edited by hand. `pinFindings` now walks the parsed JSON itself and checks each entry, so the entry is reported (or the file is reported as unreadable when the entry is broken). Test: `tests/pins.test.ts` ("reports a pending tool named __proto__"). Fixed by Claude Code for the maintainer. | None. |
 
 ## Result of installing in Crew 0.12.2 (2026-11-18, macOS)
 

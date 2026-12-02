@@ -28,6 +28,13 @@ const ServerSchema = z
   .passthrough();
 const PinFileSchema = z.object({ version: z.literal(1), servers: z.record(ServerSchema).default({}) }).passthrough();
 
+/** Each pending entry, checked one by one (see `pinFindings`). */
+const PendingRecord = z.array(z.tuple([z.string(), PendingSchema]));
+
+/** Own entries of a JSON object, "__proto__" included; anything else gives none. */
+const ownEntries = (v: unknown): [string, unknown][] =>
+  v !== null && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v as Record<string, unknown>) : [];
+
 export const RUG_PULL_RULE = 'EX-006';
 export const PIN_FILE_RULE = 'X98-PIN';
 
@@ -64,11 +71,21 @@ export function pinFindings(text: string | null): Finding[] {
   const parsed = PinFileSchema.safeParse(json);
   if (!parsed.success) return unreadable('The file is not in the Shield pin format (version 1).');
 
+  // Walk the parsed JSON, not zod's output: zod's records drop a "__proto__" key, which would
+  // hide that entry. JSON.parse keeps it as an ordinary own key, so every entry is checked here.
+  const servers = ownEntries((json as { servers?: unknown }).servers);
+  for (const [, s] of servers) {
+    if (!PendingRecord.safeParse(ownEntries((s as { pending?: unknown })?.pending)).success) {
+      return unreadable('The file is not in the Shield pin format (version 1).');
+    }
+  }
+
   const out: Finding[] = [];
-  for (const [server, s] of Object.entries(parsed.data.servers)) {
+  for (const [server, s] of servers) {
     const serverAt = lineOf(text, server);
     const pendingAt = lineOf(text, 'pending', serverAt.index);
-    for (const [tool, p] of Object.entries(s.pending)) {
+    for (const [tool, raw] of ownEntries((s as { pending?: unknown }).pending)) {
+      const p = PendingSchema.parse(raw);
       const at = lineOf(text, tool, pendingAt.index);
       out.push({
         ruleId: RUG_PULL_RULE,
