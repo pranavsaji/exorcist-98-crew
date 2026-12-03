@@ -96,6 +96,8 @@ npm run typecheck
 npm run e2e        # Chrome + axe through a stand-in gateway (scripts/preview.mjs)
 ```
 
+CI rebuilds them on every push and fails if they differ from the committed files.
+
 `npm run preview` starts the stand-in gateway on http://127.0.0.1:5480. It
 serves the page the way the Crew docs describe and signs requests to the
 backend with `X-Crew-Proxy`. It is a test harness, not Crew.
