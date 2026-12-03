@@ -68,13 +68,16 @@ path) and select **Run patrol now**.
 The backend runs `<scanner> scan <folder> --format json --fail-on none` with
 no shell and a 120-second limit. In order of preference:
 
-1. `EXORCIST_CLI`: path to the Exorcist 98 CLI bundle, for example
+1. `EXORCIST_CLI`: path to the Exorcist 98 CLI bundle. From npm (0.3.13,
+   published with provenance): `npm install -g @exorcist-98/cli@0.3.13`, then
+   `EXORCIST_CLI="$(npm root -g)/@exorcist-98/cli/dist/index.mjs"`. From source:
    `/path/to/exorcist-98/packages/cli/dist/index.mjs` (build it with
    `pnpm --filter @exorcist-98/cli build` in the main repo).
 2. `cliPath` in a `config.json`, first in Crew's app data folder
    (`~/.kiro/crew/apps/exorcist-98-crew/data/`), then in `~/.exorcist-98-crew/`.
-3. Nothing else. There is deliberately no `npx` fallback: `@exorcist-98/cli` is
-   not published, and `npx -y` of an unpublished name runs whoever claims it.
+3. Nothing else. There is deliberately no `npx` fallback: a nightly patrol that
+   runs `npx` would download and run whatever version the registry serves that
+   night. A scanner you installed and pinned is the one that runs.
    Without 1 or 2, each folder's patrol reports "No Exorcist 98 scanner is set up".
 
 The scanner is never chosen through the app's HTTP API.
