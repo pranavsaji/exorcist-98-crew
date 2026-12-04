@@ -115,7 +115,7 @@ violations through the stand-in gateway.
 
 With a Kiro sign-in, the Sentry agent answers in chat and its 02:15 cron runs
 unattended, both reading results through `patrol_status`. The backend's 02:00
-patrol has run on a real clock in Crew, with its notification. See [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md);
+patrol has run on a real clock in Crew, with its notification. Every way Crew differed from its docs, and the fix, is in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md);
 [`docs/COORDINATION.md`](docs/COORDINATION.md) has the hand-over notes between
 work sessions.
 
